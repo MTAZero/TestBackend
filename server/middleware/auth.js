@@ -46,6 +46,21 @@ export const verifyManager = (req, res, next) => {
     }
 };
 
+export const verifyIsSameUser = (req, res, next) => {
+    try {
+        verifyToken(req, res, () => {
+            const allowedRoles = ['manager', 'super_admin'];
+            if (req.user._id === req.params.userId || allowedRoles.includes(req.user.role)) {
+                next();
+            } else {
+                next(createError(403, 'You can only access your own data'))
+            }
+        });
+    } catch (err) {
+        next(createError(500, err.message));
+    }
+};
+
 export const verifySuperAdmin = (req, res, next) => {
     try {
         verifyToken(req, res, () => {
